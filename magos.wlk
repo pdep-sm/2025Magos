@@ -5,6 +5,7 @@ class Mago  {
   const poderInnato
   const property resistenciaMagica
   var energiaMagica
+  var categoria
 
   method poderTotal() = poderInnato * self.poderObjetosMagicos()
 
@@ -12,46 +13,56 @@ class Mago  {
 
   method cantidadLetrasNombre() = nombre.length()
 
-  method desafiarMago(rival) {
+  method desafiar(rival) {
     if (rival.esVencidoPor(self))
       self.robarPuntos(rival)
   }
 
   method robarPuntos(rival) {
-    energiaMagica += rival.energiaPerdida()
+    self.aumentarEnergia(rival.energiaPerdida())
     rival.perderEnergia()
   }
 
-  method esVencidoPor(mago)
+  method aumentarEnergia(puntosEnergia) {
+    energiaMagica += puntosEnergia
+  }
 
-  method energiaPerdida()
+  method esVencidoPor(rival) = categoria.esVencidoPor(self, rival)
+
+  method energiaPerdida() = categoria.energiaPerdida(self)
 
   method perderEnergia() {
     energiaMagica -= self.energiaPerdida()
   }
 
-}
-
-
-class MagoAprendiz inherits Mago {
-
-  override method esVencidoPor(mago) = resistenciaMagica < mago.poderTotal()
-
-  override method energiaPerdida() = energiaMagica / 2
+  method lider() = self
 
 }
 
 
-class MagoVeterano inherits Mago {
+object aprendiz {
 
-  override method esVencidoPor(mago) = resistenciaMagica * 1.5 < mago.poderTotal()
+  method esVencidoPor(mago, rival) = mago.resistenciaMagica() < rival.poderTotal()
 
-  override method energiaPerdida() = energiaMagica / 4
+  method energiaPerdida(mago) = mago.energiaMagica() / 2
 
 }
 
-class MagoInmortal inherits Mago {
 
-  override method esVencidoPor(mago) = false
+object veterano {
+
+  method esVencidoPor(mago, rival) = mago.resistenciaMagica() * 1.5 < rival.poderTotal()
+
+  method energiaPerdida(mago) = mago.energiaMagica() / 4
+
+}
+
+object inmortal {
+
+  method esVencidoPor(mago, rival) = false
+
+  method energiaPerdida(mago) {
+    throw new DomainException(message = "Mago inmortal nunca debe perder energía!")
+  }
 
 }
